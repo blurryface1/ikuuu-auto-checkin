@@ -198,10 +198,10 @@ async function processSingleAccount(account, hosts) {
   return checkInResult;
 }
 
-// Cookie 剩余有效期不足两天时给出提醒
+// Cookie 剩余有效期不足七天时给出提醒
 function buildExpiryNotice(accounts) {
   const now = Date.now();
-  const twoDays = 2 * 24 * 60 * 60 * 1000;
+  const remindBefore = 7 * 24 * 60 * 60 * 1000;
 
   for (const account of accounts) {
     const matched = /expire_in=(\d+)/.exec(account.cookie || "");
@@ -212,13 +212,13 @@ function buildExpiryNotice(accounts) {
 
     const expiredAt = Number(matched[1]) * 1000;
 
-    if (expiredAt - now > twoDays) {
+    if (expiredAt - now > remindBefore) {
       continue;
     }
 
     const text = new Date(expiredAt).toLocaleString("zh-CN", { timeZone: "Asia/Shanghai" });
 
-    return `⚠️ ${account.name} 的 Cookie 将于 ${text} 过期，请提前重新获取并更新 ACCOUNTS`;
+    return `⚠️ ${account.name} 的 Cookie 将于 ${text} 过期（剩余 ${Math.max(0, Math.ceil((expiredAt - now) / 86400000))} 天），请提前重新获取并更新 ACCOUNTS`;
   }
 
   return "";
